@@ -6,6 +6,7 @@ import pt.uptomar.dam2026.gotime.data.model.User
 import retrofit2.Response
 import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.Header
 import retrofit2.http.POST
 
 interface AuthApi {
@@ -13,5 +14,5 @@ interface AuthApi {
   @POST("auth/login")
   suspend fun postAuthRequest(@Body authInfo : AuthRequest) : Response<AuthResponse>
   @GET("auth/verify")
-  suspend fun getAuthResponse() : Response<User>
+  suspend fun getTokenValidation(@Header("Bearer") token : String) : Response<AuthResponse>
 }

@@ -1,6 +1,7 @@
 package pt.uptomar.dam2026.gotime
 
 import android.app.Application
+import pt.uptomar.dam2026.gotime.data.local.TokenStorage
 import pt.uptomar.dam2026.gotime.data.repository.AuthRepository
 
 
@@ -9,7 +10,11 @@ import pt.uptomar.dam2026.gotime.data.repository.AuthRepository
  * @author Afonso Viana
  */
 class GoTimeApplication : Application() {
- val authRepository : AuthRepository by lazy {
-   AuthRepository()
+  val tokenStorage : TokenStorage by lazy {
+     TokenStorage(this)
  }
-}
+
+ val authRepository : AuthRepository by lazy {
+   AuthRepository(tokenStorage)
+ }
+ }
