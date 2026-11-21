@@ -6,5 +6,7 @@ import pt.uptomar.dam2026.gotime.data.model.User
 @Serializable
 data class AuthResponse(
   val success : Boolean = false,
-  val user: User? = null
+  val token: String? = null,
+  val user: User? = null,
+  val message: String? = null
 )

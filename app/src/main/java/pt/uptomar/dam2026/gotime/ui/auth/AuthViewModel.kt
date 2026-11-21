@@ -2,49 +2,41 @@ package pt.uptomar.dam2026.gotime.ui.auth
 
 import android.util.Log
 import androidx.lifecycle.ViewModel
+import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.initializer
+import androidx.lifecycle.viewmodel.viewModelFactory
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import pt.uptomar.dam2026.gotime.GoTimeApplication
 import pt.uptomar.dam2026.gotime.data.model.User
 import pt.uptomar.dam2026.gotime.data.repository.AuthRepository
 
-/**
- * Estado do ecrã de login: tudo o que a UI precisa para se desenhar.
- * A UI só LÊ isto; quem o altera é o ViewModel.
- */
 data class LoginUiState(
   val isLoading: Boolean = false,   // true enquanto o pedido está a decorrer
   val errorMessage: String? = null  // mensagem a mostrar, ou null se não houver erro
 )
 
+
 /**
- * ViewModel normal: como o AuthRepository já não precisa de Context,
- * o ViewModel também não precisa (nunca passes a Activity a um ViewModel:
- * ele vive mais tempo do que ela e causava memory leaks).
+ * AuthViewModel, since we share AuthRepository once, we need a ViewModelFactory 
+ * Documentation [ViewModelFactory](https://developer.android.com/topic/libraries/architecture/viewmodel/viewmodel-factories)
+ * @see LoginScreen 
+ * @author Afonso Viana
  */
-class AuthViewModel : ViewModel() {
+class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
+  
 
-  // O ViewModel cria o seu próprio repositório.
-  private val repository = AuthRepository()
 
-  // Mesmo padrão do _currentUser: versão privada e mutável...
   private val _uiState = MutableStateFlow(LoginUiState())
-  // ...e versão pública só de leitura, que a UI observa.
   val uiState: StateFlow<LoginUiState> = _uiState.asStateFlow()
 
-  // Reexpõe o user do repositório. Quando deixar de ser null, o login correu bem
-  // (a UI pode usar isto para navegar para o ecrã seguinte).
   val currentUser: StateFlow<User?> = repository.currentUser
 
-  /**
-   * Chamada pela UI no onClick do botão.
-   * NÃO é suspend: é ela que lança a coroutine.
-   */
   fun login(username: String, password: String) {
-    // Validação simples antes de gastar um pedido à API.
     if (username.isBlank() || password.isBlank()) {
       _uiState.update { it.copy(errorMessage = "Preenche o username e a password") }
       return
@@ -90,5 +82,15 @@ class AuthViewModel : ViewModel() {
 
   companion object {
     private const val TAG = "AuthViewModel"
+    
+    val Factory : ViewModelProvider.Factory = viewModelFactory { 
+      initializer {
+        val repository = (this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as GoTimeApplication).authRepository
+          AuthViewModel(
+            repository = repository
+          )
+      }
+    }
   }
+
 }
