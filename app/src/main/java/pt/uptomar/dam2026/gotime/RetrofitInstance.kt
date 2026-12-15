@@ -8,30 +8,31 @@ import pt.uptomar.dam2026.gotime.api.AuthApi
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 
-
 object RetrofitInstance {
-  private const val BASE_URL = "https://gotimeapi.jaranero.duckdns.org/"
+    private const val BASE_URL = "https://python.jaranero.duckdns.org/"
 
-  private val json by lazy {
-    Json { ignoreUnknownKeys = true }
-  }
+    private val json by lazy {
+        Json { ignoreUnknownKeys = true }
+    }
 
-  private val client by lazy {
-    val interceptor = HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY)
-    OkHttpClient.Builder()
-      .addInterceptor(interceptor)
-      .build()
-  }
+    private val client by lazy {
+        val interceptor = HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY)
+        OkHttpClient
+            .Builder()
+            .addInterceptor(interceptor)
+            .build()
+    }
 
-  private val retrofit by lazy {
-    Retrofit.Builder()
-      .baseUrl(BASE_URL)
-      .client(client)
-      .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
-      .build()
-  }
+    private val retrofit by lazy {
+        Retrofit
+            .Builder()
+            .baseUrl(BASE_URL)
+            .client(client)
+            .addConverterFactory(json.asConverterFactory("application/json".toMediaType()))
+            .build()
+    }
 
-  val authApi: AuthApi by lazy {
-    retrofit.create(AuthApi::class.java)
-  }
+    val authApi: AuthApi by lazy {
+        retrofit.create(AuthApi::class.java)
+    }
 }
