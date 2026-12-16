@@ -10,9 +10,12 @@ import retrofit2.http.Header
 import retrofit2.http.POST
 
 interface AuthApi {
+    @POST("auth/login")
+    suspend fun postAuthRequest(
+        @Body authInfo: AuthRequest,
+    ): Response<AuthResponse>
 
-  @POST("auth/login")
-  suspend fun postAuthRequest(@Body authInfo : AuthRequest) : Response<AuthResponse>
-  @GET("auth/verify")
-  suspend fun getTokenValidation(@Header("Bearer") token : String) : Response<AuthResponse>
+    @GET("auth/verify")
+    suspend fun getTokenValidation(
+        @Header("Authorization") authorization: String): Response<AuthResponse>
 }
