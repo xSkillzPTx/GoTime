@@ -18,10 +18,10 @@ class AuthRepository(
     private val api: AuthApi = RetrofitInstance.authApi
 
     suspend fun signOnWithEmailAndPassword(
-        username: String,
+        email: String,
         password: String,
     ) {
-        val authRequest = AuthRequest(username, password)
+        val authRequest = AuthRequest(email, password)
 
         val success = api.postAuthRequest(authRequest)
 
@@ -46,10 +46,27 @@ class AuthRepository(
     }
 
     suspend fun signOnWithToken() {
-        if (tokenStorage.readToken() == null) {
+        val token = tokenStorage.readToken()
+        if (token == null) {
             _currentUser.value = null
             return
         }
+        try {
+            val result = api.getTokenValidation("Bearer $token")
+            val body = result.body()
+            if (!result.isSuccessful || body == null || body.success == false || body.user == null) {
+                tokenStorage.deleteToken()
+                return
+            }
+            _currentUser.value = body.user
+        } catch (e: Exception) {
+            Log.e(TAG, "Erro a validar a sessão", e)
+        }
+    }
+
+    suspend fun signOut() {
+        tokenStorage.deleteToken()
+        _currentUser.value = null
     }
 
     companion object {

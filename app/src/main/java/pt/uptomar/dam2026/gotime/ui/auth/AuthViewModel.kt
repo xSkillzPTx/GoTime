@@ -36,6 +36,11 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
 
   val currentUser: StateFlow<User?> = repository.currentUser
 
+  init {
+    viewModelScope.launch {
+      repository.signOnWithToken()
+    }
+  }
   fun login(username: String, password: String) {
     if (username.isBlank() || password.isBlank()) {
       _uiState.update { it.copy(errorMessage = "Preenche o username e a password") }
@@ -72,6 +77,12 @@ class AuthViewModel(private val repository: AuthRepository) : ViewModel() {
         // 4. Corra bem ou mal, deixa de estar a carregar.
         _uiState.update { it.copy(isLoading = false) }
       }
+    }
+  }
+
+    fun logout() {
+    viewModelScope.launch {
+      repository.signOut()
     }
   }
 
