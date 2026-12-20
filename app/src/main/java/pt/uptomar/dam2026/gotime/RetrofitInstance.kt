@@ -16,7 +16,11 @@ object RetrofitInstance {
     }
 
     private val client by lazy {
-        val interceptor = HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY)
+        val interceptor =
+            HttpLoggingInterceptor().setLevel(
+                if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BODY else HttpLoggingInterceptor.Level.NONE,
+            )
+
         OkHttpClient
             .Builder()
             .addInterceptor(interceptor)
