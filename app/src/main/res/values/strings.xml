@@ -1,3 +1,15 @@
 <resources>
-    <string name="app_name">GoTime</string>
+    <!-- Autenticação -->
+  <string name="login_prompt">Entre na sua conta</string>
+  <string name="login_email">Email</string>
+  <string name="login_password">Palavra-passe</string>
+  <string name="login_create_account">Criar conta</string>
+  <string name="login_sign_in">Entrar</string>
+  <string name="app_name">GoTime</string>
+  <string name="login_logo_description">Logo do GoTime</string>
+  <string name="profile_title">Perfil</string>
+  <string name="profile_sign_out">Terminar sessão</string>
+  <string name="home_title">Início</string>
+  <string name="nav_home">Iício</string>
+  <string name="nav_profile">Perfil</string>
 </resources>
