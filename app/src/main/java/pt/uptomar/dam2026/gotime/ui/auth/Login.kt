@@ -37,77 +37,76 @@ import pt.uptomar.dam2026.gotime.R
 @Composable
 fun loginScreen(
     modifier: Modifier = Modifier.fillMaxSize(),
-    viewModel: AuthViewModel = viewModel(factory = AuthViewModel.Factory)
- 
+    viewModel: AuthViewModel = viewModel(factory = AuthViewModel.Factory),
 ) {
-  val username = rememberTextFieldState()
-  val password = rememberTextFieldState()
+    val username = rememberTextFieldState()
+    val password = rememberTextFieldState()
 
-  val uiState by viewModel.uiState.collectAsStateWithLifecycle()
-  val currentUser by viewModel.currentUser.collectAsStateWithLifecycle()
+    val uiState by viewModel.uiState.collectAsStateWithLifecycle()
+    val currentUser by viewModel.currentUser.collectAsStateWithLifecycle()
 
-  Column(
-    modifier = modifier.padding(horizontal = 24.dp),
-    verticalArrangement = Arrangement.Center,
-    horizontalAlignment = Alignment.CenterHorizontally
-  ) {
-    Image(
-      painter = painterResource(R.drawable.logo), 
-      contentDescription = "Logo of GoTime",
-      contentScale = ContentScale.Fit,
-      modifier = Modifier
-        .clip(CircleShape)
-        .size(200.dp)
-    )
-    Spacer(Modifier.height(16.dp))
-
-    Text(stringResource(R.string.login_prompt), fontSize = 25.sp)
-
-    Spacer(Modifier.height(16.dp))
-
-    OutlinedTextField(
-      state = username,
-      label = { Text("Username") },
-      enabled = !uiState.isLoading   // bloqueia os campos durante o pedido
-    )
-    OutlinedSecureTextField(
-      state = password,
-      label = { Text("Password") },
-      enabled = !uiState.isLoading
-    )
-
-    // Mostra o erro, se houver.
-    uiState.errorMessage?.let { message ->
-      Spacer(Modifier.height(8.dp))
-      Text(message, color = MaterialTheme.colorScheme.error)
-    }
-
-    Spacer(Modifier.height(16.dp))
-    Row{
-       Button(
-      onClick = {
-
-      },
-      enabled = !uiState.isLoading
-    )
-    {
-      Text("Criar conta")
-    }
-Spacer(Modifier.width(20.dp))
-
-    Button(
-      // A UI só AVISA o ViewModel; a lógica está toda lá.
-      onClick = {
-        viewModel.login(username.text.toString(), password.text.toString())
-      },
-      enabled = !uiState.isLoading   // evita cliques enquanto carrega
+    Column(
+        modifier = modifier.padding(horizontal = 24.dp),
+        verticalArrangement = Arrangement.Center,
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-      if (uiState.isLoading) {
-        CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
-      } else {
-        Text("Entrar")
-      }
+        Image(
+            painter = painterResource(R.drawable.logo),
+            contentDescription = stringResource(R.string.login_logo_description),
+            contentScale = ContentScale.Fit,
+            modifier =
+                Modifier
+                    .clip(CircleShape)
+                    .size(200.dp),
+        )
+        Spacer(Modifier.height(16.dp))
+
+        Text(stringResource(R.string.login_prompt), fontSize = 25.sp)
+
+        Spacer(Modifier.height(16.dp))
+
+        OutlinedTextField(
+            state = username,
+            label = { Text(stringResource(R.string.login_email)) },
+            enabled = !uiState.isLoading, // bloqueia os campos durante o pedido
+        )
+        OutlinedSecureTextField(
+            state = password,
+            label = { Text(stringResource(R.string.login_password)) },
+            enabled = !uiState.isLoading,
+        )
+
+        // Mostra o erro, se houver.
+        uiState.errorMessage?.let { message ->
+            Spacer(Modifier.height(8.dp))
+            Text(message, color = MaterialTheme.colorScheme.error)
+        }
+
+        Spacer(Modifier.height(16.dp))
+        Row {
+            Button(
+                onClick = {
+                },
+                enabled = !uiState.isLoading,
+            )
+            {
+                Text(stringResource(R.string.login_create_account))
+            }
+            Spacer(Modifier.width(20.dp))
+
+            Button(
+                // A UI só AVISA o ViewModel; a lógica está toda lá.
+                onClick = {
+                    viewModel.login(username.text.toString(), password.text.toString())
+                },
+                enabled = !uiState.isLoading, // evita cliques enquanto carrega
+            ) {
+                if (uiState.isLoading) {
+                    CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                } else {
+                    Text(stringResource(R.string.login_sign_in))
+                }
+            }
+        }
     }
-    }
-  }
 }
